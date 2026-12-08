@@ -80,6 +80,19 @@ static int decode(const unsigned char *p, size_t n, char *dst, size_t cap)
     return 1;
 }
 
+enum cfw_request_result cfw_validate_form_request(
+    const char *method, int authenticated, const char *origin,
+    const char *host, const char *content_type,
+    const unsigned char *body, size_t length)
+{
+    if (!equal(method, "POST")) return CFW_REQUEST_METHOD;
+    if (authenticated != 1) return CFW_REQUEST_LOGIN;
+    if (!same_origin(origin, host)) return CFW_REQUEST_ORIGIN;
+    if (!content_type_ok(content_type)) return CFW_REQUEST_TYPE;
+    if (!body || !length || length > 1024) return CFW_REQUEST_BODY;
+    return CFW_REQUEST_OK;
+}
+
 enum cfw_request_result cfw_validate_level_request(
     const char *method, int authenticated, const char *origin,
     const char *host, const char *content_type,
@@ -92,11 +105,10 @@ enum cfw_request_result cfw_validate_level_request(
     struct cfw_level_request plan = {{0,0,0,0},15,0,{0,0,0,0},0};
     unsigned seen = 0;
     size_t start = 0;
-    if (!equal(method, "POST")) return CFW_REQUEST_METHOD;
-    if (authenticated != 1) return CFW_REQUEST_LOGIN;
-    if (!same_origin(origin, host)) return CFW_REQUEST_ORIGIN;
-    if (!content_type_ok(content_type)) return CFW_REQUEST_TYPE;
-    if (!body || !out || !length || length > 1024) return CFW_REQUEST_BODY;
+    enum cfw_request_result validation = cfw_validate_form_request(
+        method, authenticated, origin, host, content_type, body, length);
+    if (validation != CFW_REQUEST_OK) return validation;
+    if (!out) return CFW_REQUEST_BODY;
     while (start < length) {
         size_t end = start, sep = start, i;
         unsigned field;

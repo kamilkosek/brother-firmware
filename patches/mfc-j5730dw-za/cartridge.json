@@ -1,0 +1,44 @@
+{
+  "abi": "brother-cartridge-v1-thumb2-le",
+  "application_base": "0x40433e00",
+  "application_limit": "0x41c00000",
+  "application_sha256": "44b91f181e369bc312615f67df2df7d33b17c3d56510746ccce36a168e4c9e96",
+  "observations_address": "0x41c00da0",
+  "absent_colors_address": "0x42835a72",
+  "read_error": {"address": "0x40a6949d", "expected": "2de9f84f40f28b3e"},
+  "set_error": {"address": "0x40a67427", "expected": "13b548b111280cd0"},
+  "native_colors": [0, 17, 18, 19],
+  "native_bits": [8, 4, 2, 1],
+  "error_keys": [1489, 1491, 1490, 1492],
+  "protocol": {
+    "response_size": 184,
+    "active_kinds": [1, 2, 3, 5],
+    "count_kinds": [2, 5],
+    "valid_status": 0,
+    "inactive_status": 255,
+    "fallback_statuses": [2, 33],
+    "counter_status": 70,
+    "minimum_remaining": 6,
+    "count_offset": 24,
+    "count_stride": 8,
+    "count_size": 8,
+    "message_status_offset": 8
+  },
+  "hooks": {
+    "response": {
+      "address": "0x4094047a",
+      "expected": "10b50c46b0b040f2a511",
+      "replay": ["push {r4, lr}", "mov r4, r1", "sub sp, #192", "movw r1, #421"]
+    },
+    "count": {
+      "address": "0x4062f5c8",
+      "expected": "70b50546007a0c46",
+      "replay": ["push {r4, r5, r6, lr}", "mov r5, r0", "ldrb r0, [r0, #8]", "mov r4, r1"]
+    },
+    "faults": {
+      "address": "0x4062ecae",
+      "expected": "2de9f04107460d461446",
+      "replay": ["push {r4, r5, r6, r7, r8, lr}", "mov r7, r0", "mov r5, r1", "mov r4, r2"]
+    }
+  }
+}

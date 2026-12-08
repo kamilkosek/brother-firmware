@@ -1,9 +1,15 @@
 # Private firmware inputs
 
-Place your own original `LZ5014_R.djf` here, or pass `--source /path/to/file`
-to the builder. Manufacturer firmware is not distributed by this project.
-The builder accepts only the exact SHA-256 in the supported profile.
+Store unmodified originals here:
 
-Files in this directory are ignored by Git except this README. Do not include
-original firmware, device serial numbers, credentials, or private captures in
-source archives or public issues.
+| Target | Expected path |
+| --- | --- |
+| MFC-J5720DW R | `LZ5014_R.djf` |
+| MFC-J5730DW ZA | `mfc-j5730dw/D0061H_ZA.djf` |
+
+See [required hashes and build commands](../docs/building.md#original-images).
+Builders reject different sources. Release workflows download their pinned
+originals on the runner.
+
+Only this README is tracked. Keep originals, device identifiers, credentials
+and captures out of Git, source archives and public issues.

@@ -22,5 +22,5 @@
     "8CA-U29-001",
     "8CA-U29-002"
   ],
-  "binding_note": "Documentation and guard data, not a portable runtime address abstraction. All absolute calls and RAM offsets in src/native_backend.c and src/control_payload.c must also be re-derived for a port."
+  "binding_note": "Documentation and guard data, not a portable runtime address abstraction. All absolute calls and RAM offsets in patches/mfc-j5720dw-r/native_backend.c and patches/mfc-j5720dw-r/control_payload.c must also be re-derived for a port."
 }

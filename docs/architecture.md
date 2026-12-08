@@ -1,6 +1,22 @@
 # Architecture
 
-## Build and runtime flow
+## Targets and shared code
+
+| Target | Native implementation | Build format |
+| --- | --- | --- |
+| MFC-J5720DW R, SPEC 0003 | `patches/mfc-j5720dw-r/native_backend.c`, `patches/mfc-j5720dw-r/control_payload.c` | Thumb-1 / BE32, payload in ROM0 flash tail |
+| MFC-J5730DW ZA, SPEC 0103 | `patches/mfc-j5730dw-za/` | Little-endian Thumb-2, appended application payload |
+
+Both reuse request validation and counter mathematics. The portable cartridge
+module (`patches/common/cartridge.c`) uses generated exact-target bindings from
+`cartridge.json`; the ZA adapter supplies the saved Continue mask. It is independent
+of calibration and UI. See the [profile contract](porting-with-llm.md#reuse-the-cartridge-patch-with-one-target-profile).
+
+Native layouts below describe **J5720DW R only**. Use the
+[ZA investigation](mfc-j5730dw-investigation.md) for J5730DW storage, resources and
+startup. Addresses and compiled payloads are not interchangeable.
+
+## J5720DW build and runtime flow
 
 ```mermaid
 flowchart LR
@@ -13,10 +29,6 @@ flowchart LR
     G --> H[Re-extract and verify all layers]
     H --> I[Explicit operator upload]
 ```
-
-The supported source is MFC-J5720DW R2401191337:F58C. The profile records target
-identity; runtime addresses are still encoded in `src/native_backend.c` and
-`src/control_payload.c`. This is deliberately not a universal address abstraction.
 
 The status renderer pointer at `0x406efc00` is redirected to a payload in the
 ROM0 flash tail at `0x08e00000`. The original renderer still draws the native
@@ -52,8 +64,8 @@ handling; clearing a main value alone can allow old pending usage to return.
 The native status object is `0x00210078`; fields `81/82/83/84` feed the real
 web bars. The handler `0x4033d1da` obtains percentages from `0x40457ad6`.
 Define T from `0x40283b4a`, L from `0x40283dde`, and a history-dependent A.
-For valid T>A, D=floor((T-A)/100). The normal branch uses approximately
-floor((T-N)/D); the near branch uses floor((L-S)/D). Native helpers truncate
+For valid `T > A`, `D = floor((T - A) / 100)`. The normal branch uses approximately
+`floor((T - N) / D)`; the near branch uses `floor((L - S) / D)`. Native helpers truncate
 to a byte and clamp to 1..100. Separate state gates produce zero.
 
 The calibration model uses the recovered piecewise calculation, not a generic
@@ -80,11 +92,9 @@ RAM state, and asks the original percentage getter to verify the result. An
 error triggers restoration attempts for storage and RAM. Restoration failure
 is a distinct result. The operation is not power-loss atomic.
 
-## Evidence boundaries
+## Validation
 
-The original control build was reported working by its operator after the
-read-only diagnostic version established real flash execution and POST/login
-binding. English source restructuring was verified locally, not uploaded.
-Full hardware restart/durability and long-running native transitions remain
-separate tests. Local disassembler databases and raw device traces are private
-research artifacts and are intentionally excluded from this source repository.
+Requests, arithmetic and selected native transaction paths have offline tests.
+Physical storage, restart and concurrent-operation evidence vary by target and
+build; see [validation scope](validation.md). Keep raw device traces and
+disassembler databases in ignored local analysis directories.

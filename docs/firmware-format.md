@@ -1,7 +1,11 @@
-# Supported firmware container
+# Firmware container formats
 
-These observations apply to the evaluated LZ5014 R/P containers. Other Brother
-families may use different framing, compression, signing or update transports.
+This page describes **J5720DW LZ5014 R/P**. J5730DW uses a different container;
+see its [extraction and layout](mfc-j5730dw-investigation.md#reproducible-offline-extraction)
+and [repacking bounds](mfc-j5730dw-investigation.md#payload-size-and-build-bounds).
+Framing, compression, signatures and transports must be recovered per target.
+
+## J5720DW R/P
 
 - Official input begins with PJL `EXECUTE BRDOWNLOAD` and a `DATA=` body.
 - The original body carries an RSA-2048 PKCS#1 v1.5 / SHA-256 signature.
@@ -30,13 +34,15 @@ bytes, patched RO, original RW and original ROM1. It rejects overlapping flash
 regions, unexpected hook instructions, writable/BSS payload segments, BE8 code,
 wrong architecture and unrecognized exact source hashes.
 
-Useful offline tools:
+## Offline inspection
+
+Run from the repository root with [uv](building.md#requirements):
 
 ```sh
-python tools/verify_update_signature.py ORIGINAL.djf
-python tools/extract_djf.py ORIGINAL.djf build/extracted
-python tools/inspect_legacy_update.py ORIGINAL.djf
-python tools/make_analysis_elf.py build/extracted/ro.bin build/analysis.elf \
+uv run --no-project tools/verify_update_signature.py ORIGINAL.djf
+uv run --no-project tools/extract_djf.py ORIGINAL.djf build/extracted
+uv run --no-project tools/inspect_legacy_update.py ORIGINAL.djf
+uv run --no-project tools/make_analysis_elf.py build/extracted/ro.bin build/analysis.elf \
   --base 0x40037000 --entry-offset YOUR_VERIFIED_OFFSET
 ```
 

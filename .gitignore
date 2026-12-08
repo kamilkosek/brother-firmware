@@ -19,6 +19,11 @@
 *upload-report.json
 *-evidence.json
 *.snapshot.json
+# Local previews and browser output
+/docs/*-preview.html
+/.playwright-mcp/
+/playwright-report/
+/test-results/
 # Local environments and credentials
 .venv/
 venv/

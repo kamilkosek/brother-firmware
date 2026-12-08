@@ -1,0 +1,75 @@
+{
+  "id": "mfc-j5730dw-za-research",
+  "status": "experimental-port-with-partial-hardware-validation",
+  "model": "MFC-J5730DW",
+  "spec": "0103",
+  "observed_installed_firmware": "ZA2509120535",
+  "source_firmware": "ZA2509120535",
+  "source_matches_observed_installed_revision": true,
+  "source_filename": "D0061H_ZA.djf",
+  "source_url": "https://update-akamai.brother.co.jp/CS/D0061H_ZA.djf",
+  "source_sha256": "ae372126058fa9a51fb2fc132f408126bd811c8bf33ae1fa4788ad1f5c03e5ed",
+  "source_size": 27897471,
+  "model_code": "8CH-215-001",
+  "container": "BH17 absolute-address frames and ROM1 resources",
+  "code": {
+    "architecture": "ARM32",
+    "instruction_sets_observed": [
+      "ARM",
+      "Thumb-2"
+    ],
+    "byte_order": "little-endian",
+    "exact_cpu_core": null,
+    "kernel_load_address": "0x40400000",
+    "application_load_address": "0x40433e00",
+    "application_sha256": "44b91f181e369bc312615f67df2df7d33b17c3d56510746ccce36a168e4c9e96"
+  },
+  "signature": {
+    "version": 1,
+    "algorithm": "RSA-2048 PKCS#1 v1.5 / SHA-256",
+    "embedded_key_sha256": "dc5bd869537139c6ae45824cbe02d8c5f53727e5ce59e1dd08738b6f5a41e23b",
+    "independent_reference_key_verified": false
+  },
+  "native_bindings_verified": false,
+  "modified_update_acceptance_verified": true,
+  "recovery_verified_on_hardware": false,
+  "build_enabled": true,
+  "upload_enabled": false,
+  "experimental_usb_transport_available": true,
+  "usb_identity": {
+    "vendor": "04f9",
+    "product": "03d5",
+    "printer_interface": 0,
+    "alternate": 0,
+    "out_endpoint": "01",
+    "in_endpoint": "82"
+  },
+  "policy_configuration": "per-color native web forms with dual flash-file records and explicit commit; saved revision and values retained after a confirmed normal hardware restart",
+  "hardware_validation": {
+    "scope": "Recorded ZA release on SPEC 0103; earlier-build results listed separately; other candidate hashes need their own hardware checks",
+    "tested_release": "mfc-j5730dw-za-47841385660-1",
+    "tested_candidate_sha256": "63ed848dbe4fdee17d98866be3b2a99fc65213685a51e98b9284d9735f1e8faf",
+    "tested_on": "2026-12-07",
+    "transport": "IPv4 TFTP followed by physical restart",
+    "earlier_build_verified": [
+      "diagnostic-page-and-counter-readback",
+      "selected-color-calibration",
+      "saved-rule-revision-and-values-after-normal-restart",
+      "continued-consumption-after-printing",
+      "native-PJL-normal-black-cleaning"
+    ],
+    "verified": [
+      "released-cleaning-build-installation-and-power-cycle-boot",
+      "counters-calibration-and-rule-revision-retained-after-update",
+      "authenticated-web-normal-black-cleaning-to-ready",
+      "web-cleaning-replay-rejection",
+      "saved-rules-unchanged-after-web-cleaning"
+    ],
+    "pending": [
+      "other-eight-web-cleaning-choices",
+      "full-concurrent-task-behavior",
+      "recovery-from-a-broken-custom-image"
+    ],
+    "general_service_code_web_dispatch": "not implemented"
+  }
+}

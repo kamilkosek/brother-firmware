@@ -29,7 +29,7 @@ def load_candidate(directory):
     if manifest.get('profile_id')!='mfc-j5720dw-r':raise ValueError('Unexpected build profile')
     if not manifest.get('required_installed_firmware'):raise ValueError('Missing installed-version guard')
     if manifest['original_sha256']!=SOURCE_SHA256:raise ValueError('Unexpected source firmware')
-    definitions=json.loads((HERE.parent/'profiles/mfc-j5720dw-r/legacy-download-prefixes.json').read_text())
+    definitions=json.loads((HERE.parent/'patches/mfc-j5720dw-r/legacy-download-prefixes.json').read_text())
     prefix=definitions['prefix'].encode('ascii')+bytes.fromhex(definitions['variants'][0]['bytes_hex'])
     if not data.startswith(prefix) or len(prefix)!=47:raise ValueError('Unexpected legacy prefix')
     body=memoryview(data)[len(prefix):]

@@ -111,7 +111,7 @@ def rebuild(source, ro_transform=None, logical_transform=None):
     legacy=inspect_legacy(rebuilt)
     if not legacy['legacy_crc_valid'] or not legacy['model_in_observed_static_tables']:
         raise ValueError('Legacy CRC or model check failed')
-    definitions=json.loads((HERE.parent/'profiles/mfc-j5720dw-r/legacy-download-prefixes.json').read_text())
+    definitions=json.loads((HERE.parent/'patches/mfc-j5720dw-r/legacy-download-prefixes.json').read_text())
     prefix=definitions['prefix'].encode('ascii')+bytes.fromhex(definitions['variants'][0]['bytes_hex'])
     if len(prefix)!=47:raise ValueError('Unexpected legacy prefix length')
     body=bytes(rebuilt[start:end])

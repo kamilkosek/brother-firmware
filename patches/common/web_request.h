@@ -22,6 +22,11 @@ struct cfw_level_request {
     unsigned char expected_mask;
 };
 
+enum cfw_request_result cfw_validate_form_request(
+    const char *method, int authenticated, const char *origin,
+    const char *host, const char *content_type,
+    const unsigned char *body, size_t length);
+
 /* Inputs must be NUL-terminated except body, whose exact length is supplied.
  * Authentication must come from the native AUTH_LOGIN check, never a field.
  * On failure, *out remains unchanged. No native percentage model is implied.

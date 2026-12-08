@@ -33,12 +33,12 @@ def main():
     with tempfile.TemporaryDirectory(prefix='brother-web-check-') as temp:
         root = Path(temp)
         for name in ['web_request', 'native_level_model']:
-            source = HERE.parent/'src'/(name+'.c')
+            source = HERE.parent/'patches/common'/(name+'.c')
             test = HERE.parent/'tests'/('test_'+name+'.c')
-            sources += [source, test, HERE.parent/'src'/(name+'.h')]
+            sources += [source, test, HERE.parent/'patches/common'/(name+'.h')]
             executable = root / name
             run([cc, '-std=c11', '-Wall', '-Wextra', '-Werror', '-pedantic',
-                 '-I', HERE.parent/'src', source, test, '-o', executable])
+                 '-I', HERE.parent/'patches/common', source, test, '-o', executable])
             result = run([executable])
             report['tests'].append({'module': name, 'passed': True,
                                     'output': result.stdout.strip()})
@@ -50,7 +50,7 @@ def main():
                  '-mcpu=arm926ej_s', '-mthumb', '-ffreestanding', '-fno-builtin',
                  '-O2', '-nostdlib', '-Wl,--entry=cfw_validate_level_request',
                  '-Wl,-u,cfw_native_display', '-Wl,-u,cfw_native_counter_plan',
-                 HERE.parent/'src'/ 'web_request.c', HERE.parent/'src'/ 'native_level_model.c', '-o', output], env=env)
+                 HERE.parent/'patches/common'/ 'web_request.c', HERE.parent/'patches/common'/ 'native_level_model.c', '-o', output], env=env)
             raw = output.read_bytes()
             if raw[:7] != b'\x7fELF\x01\x02\x01' or int.from_bytes(raw[18:20], 'big') != 40:
                 raise ValueError('Link check did not produce an ARM ELF32 big-endian executable')
