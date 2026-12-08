@@ -1,0 +1,116 @@
+name: Build and release MFC-J5730DW ZA firmware
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: mfc-j5730dw-za-release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      BROTHER_BH17_IMAGE: ${{ github.workspace }}/inputs/mfc-j5730dw/D0061H_ZA.djf
+      BROTHER_BH17_CONTROL_DIR: ${{ github.workspace }}/build/j5730dw-za
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: '0.10.9'
+          require-checksums: true
+          python-version: '3.12'
+          enable-cache: false
+      - name: Download the exact original ZA image
+        run: |
+          mkdir -p inputs/mfc-j5730dw
+          curl --fail --show-error --location --proto '=https' --proto-redir '=https' \
+            --retry 3 --output "$BROTHER_BH17_IMAGE" \
+            https://update-akamai.brother.co.jp/CS/D0061H_ZA.djf
+          printf '%s  %s\n' \
+            ae372126058fa9a51fb2fc132f408126bd811c8bf33ae1fa4788ad1f5c03e5ed \
+            "$BROTHER_BH17_IMAGE" | sha256sum --check --strict
+      - name: Build patched firmware
+        run: |
+          uv run --no-project --with-requirements requirements-dev.txt \
+            tools/build_bh17_diagnostic.py "$BROTHER_BH17_IMAGE" \
+            "$BROTHER_BH17_CONTROL_DIR" --calibration
+      - name: Verify startup and update receiver for this candidate
+        run: |
+          uv run --no-project --with-requirements requirements-dev.txt \
+            tools/emulate_bh17_startup.py "$BROTHER_BH17_IMAGE" \
+            "$BROTHER_BH17_CONTROL_DIR/patched-ZlibRo.bin" \
+            --report "$BROTHER_BH17_CONTROL_DIR/startup.json"
+          uv run --no-project --with-requirements requirements-dev.txt \
+            tools/emulate_bh17_update.py "$BROTHER_BH17_IMAGE" \
+            "$BROTHER_BH17_CONTROL_DIR/experimental-firmware.bin" \
+            "$BROTHER_BH17_CONTROL_DIR/patched-ZlibRo.bin" \
+            --report "$BROTHER_BH17_CONTROL_DIR/update.json"
+      - name: Test compiled payload, original native paths and release packaging
+        run: |
+          uv run --no-project --with-requirements requirements-dev.txt \
+            -m unittest discover -s tests -v
+          uv run --no-project tools/verify_components.py
+      - name: Collect verified release assets
+        env:
+          SOURCE_REPOSITORY: ${{ github.repository }}
+          SOURCE_COMMIT: ${{ github.sha }}
+          WORKFLOW_RUN: ${{ github.run_id }}
+        run: |
+          uv run --no-project tools/prepare_bh17_release.py \
+            "$BROTHER_BH17_IMAGE" "$BROTHER_BH17_CONTROL_DIR" dist/release \
+            --repository "$SOURCE_REPOSITORY" --commit "$SOURCE_COMMIT" \
+            --run-id "$WORKFLOW_RUN"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mfc-j5730dw-za-release
+          path: dist/release/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+
+  release:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: mfc-j5730dw-za-release
+          path: release
+      - name: Publish the verified assets as a pre-release
+        working-directory: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          SOURCE_COMMIT: ${{ github.sha }}
+          RELEASE_TAG: mfc-j5730dw-za-${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          sha256sum --check --strict SHA256SUMS
+          FIRMWARE_FILE=$(jq -er '.candidate_filename' manifest.json)
+          PUBLIC_ASSETS=$(printf '%s\n' "$FIRMWARE_FILE" manifest.json LICENSE SHA256SUMS | LC_ALL=C sort)
+          gh release create "$RELEASE_TAG" \
+            --target "$SOURCE_COMMIT" --draft --prerelease --latest=false \
+            --title "MFC-J5730DW ZA Ink Control" \
+            --notes-file RELEASE.md \
+            "$FIRMWARE_FILE" manifest.json LICENSE SHA256SUMS
+          test "$(gh release view "$RELEASE_TAG" --json assets --jq '.assets[].name' | LC_ALL=C sort)" = "$PUBLIC_ASSETS"
+          gh release download "$RELEASE_TAG" --dir verified
+          test "$(python3 -c 'import os; print("\n".join(sorted(os.listdir("verified"))))')" = "$PUBLIC_ASSETS"
+          cmp SHA256SUMS verified/SHA256SUMS
+          (cd verified && sha256sum --check --strict SHA256SUMS)
+          gh release edit "$RELEASE_TAG" --draft=false --prerelease --latest=false
+          test "$(gh release view "$RELEASE_TAG" --json isDraft --jq .isDraft)" = false
+          gh release view "$RELEASE_TAG" --json url --jq .url >> "$GITHUB_STEP_SUMMARY"
